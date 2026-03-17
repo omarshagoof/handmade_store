@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Checkout - El Harifa Handmade Store</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(to right, #f9f7f2, #f7e4d6);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+    .checkout-container {
+      background: white;
+      padding: 30px 40px;
+      border-radius: 20px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+      width: 90%;
+      max-width: 500px;
+    }
+    h2 {
+      text-align: center;
+      color: #8B5E3C;
+      margin-bottom: 30px;
+    }
+    .form-group {
+      margin-bottom: 20px;
+    }
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      color: #3e2c23;
+      font-weight: 500;
+    }
+    .form-group input,
+    .form-group textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #d7b899;
+      border-radius: 10px;
+      font-size: 15px;
+    }
+    .form-group textarea {
+      resize: vertical;
+      height: 100px;
+    }
+    .submit-btn {
+      width: 525px;
+      padding: 12px;
+      background: #8B5E3C;
+      color: white;
+      font-size: 16px;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    .submit-btn:hover {
+      background: #a97453;
+    }
+    .back-link {
+      display: block;
+      text-align: center;
+      margin-top: 15px;
+      color: #8B5E3C;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="checkout-container">
+    <h2>Complete Your Order</h2>
+    <form id="checkoutForm">
+      <div class="form-group">
+        <label for="firstName">First Name *</label>
+        <input type="text" id="firstName" required />
+      </div>
+      <div class="form-group">
+        <label for="lastName">Last Name *</label>
+        <input type="text" id="lastName" required />
+      </div>
+      <div class="form-group">
+        <label for="email">Email *</label>
+        <input type="email" id="email" required />
+      </div>
+      <div class="form-group">
+        <label for="phone">Phone Number *</label>
+        <input type="tel" id="phone" required />
+      </div>
+      <div class="form-group">
+        <label for="address">Shipping Address *</label>
+        <textarea id="address" required></textarea>
+      </div>
+      <button type="submit" class="submit-btn">Confirm Order</button>
+      <a class="back-link" href="shop.html">← Back to Shop</a>
+    </form>
+  </div>
+
+  <script>
+    const form = document.getElementById('checkoutForm');
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+
+      const data = {
+        firstName: document.getElementById('firstName').value.trim(),
+        lastName: document.getElementById('lastName').value.trim(),
+        email: document.getElementById('email').value.trim(),
+        phone: document.getElementById('phone').value.trim(),
+        address: document.getElementById('address').value.trim(),
+        cart: JSON.parse(localStorage.getItem('cart') || '[]')
+      };
+
+      if (data.cart.length === 0) {
+        alert("Your cart is empty!");
+        window.location.href = "cart.html";
+        return;
+      }
+
+      localStorage.setItem("orderInfo", JSON.stringify(data));
+      alert("✅ Order Confirmed! We'll contact you soon.");
+      localStorage.removeItem('cart');
+      window.location.href = "index.html";
+    });
+  </script>
+</body>
+</html>

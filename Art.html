@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Design Your Handmade Object</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: #f9f6f1;
+    }
+    #topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px;
+      background: #fff;
+      font-size: 24px;
+      font-weight: bold;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+    }
+    #buttonGroup {
+      display: flex;
+      gap: 10px;
+    }
+    #sendButton, #resetButton {
+      border: none;
+      border-radius: 20px;
+      padding: 10px 24px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    #sendButton {
+      background: #4285f4;
+      color: #fff;
+    }
+    #sendButton:hover {
+      background: #2563d6;
+    }
+    #resetButton {
+      background: #e53935;
+      color: #fff;
+    }
+    #resetButton:hover {
+      background: #b71c1c;
+    }
+    #ui-container {
+      display: flex;
+      flex-direction: row;
+      height: calc(100vh - 80px);
+    }
+
+    #backButton{
+    border: none;
+    border-radius: 20px;
+    padding: 10px 24px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    background: #757575;
+    color: #fff;
+    margin-right: 4px;
+    transition: background 0.2s;
+    }
+
+    #backButton:hover {
+      background: #424242;
+    }
+
+    #left-panel {
+      width: 100px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 10px 0;
+      background: #f0ece7;
+      border-top-right-radius: 24px;
+      border-bottom-right-radius: 24px;
+      box-shadow: 2px 0 8px rgba(0,0,0,0.03);
+    }
+    .color-swatch {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      margin: 10px 0;
+      cursor: pointer;
+      border: 2.5px solid #aaa;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.07);
+      transition: transform 0.15s, box-shadow 0.15s, border 0.15s;
+    }
+    .color-swatch.selected, .color-swatch:hover {
+      border: 3px solid #4285f4;
+      transform: scale(1.12);
+      box-shadow: 0 4px 12px rgba(66,133,244,0.13);
+      z-index: 2;
+    }
+    #canvas-container {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      background: transparent;
+    }
+    #model-canvas {
+      width: 300px;
+      height: 300px;
+      background: #d6b49b;
+      border-radius: 50%;
+      box-shadow: inset 0 0 40px #b08a6a,
+      0 8px 32px rgba(0,0,0,0.10),
+      inset 0 40px 60px rgba(255,255,255,0.13);
+      transition: background 0.3s, transform 0.3s;
+      position: relative;
+      cursor: crosshair;
+      filter: drop-shadow(0 2px 8px rgba(0,0,0,0.08));
+    }
+    #bottom-toolbar {
+      position: absolute;
+      left: 50%;
+      bottom: 0;
+      transform: translateX(-50%);
+      width: 54px;
+      height: 54px;
+      background: #212121;
+      color: #fff;
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 32px;
+      cursor: pointer;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.13);
+      z-index: 10;
+      transition: background 0.2s;
+      border: 3px solid #fff;
+    }
+    #bottom-toolbar:hover {
+      background: #4285f4;
+    }
+    /* Right panel */
+    #right-panel {
+      width: 200px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 18px 0 0 0;
+      background: #f5f5f5;
+      border-top-left-radius: 24px;
+      border-bottom-left-radius: 24px;
+      box-shadow: -2px 0 8px rgba(0,0,0,0.03);
+    }
+    .section-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: #222;
+      margin-bottom: 10px;
+      margin-top: 0;
+      letter-spacing: 0.5px;
+    }
+    .earthy-swatches {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+    .earthy-swatch {
+      width: 60px;
+      height: 30px;
+      border-radius: 8px;
+      border: 2px solid #b08a6a;
+      cursor: pointer;
+    }
+    .earthy-swatch:nth-child(1) { background: #bc8f6f; }
+    .earthy-swatch:nth-child(2) { background: #a0522d; }
+    .earthy-swatch:nth-child(3) { background: #5d4037; }
+    .earthy-swatch:nth-child(4) { background: #212121; }
+    .earthy-swatch.selected, .earthy-swatch:hover {
+      border: 2.5px solid #4285f4;
+      transform: scale(1.08);
+    }
+    .right-controls {
+      background: #ececec;
+      border-radius: 18px;
+      padding: 18px 10px 60px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 150px;
+    }
+    .zoom-group {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .square-button {
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      font-size: 18px;
+      border: none;
+      background: #e0dcd5;
+      cursor: pointer;
+      transition: background 0.15s, box-shadow 0.15s;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.07);
+    }
+    .square-button:hover {
+      background: #4285f4;
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(66,133,244,0.13);
+    }
+    .movement-grid {
+      display: grid;
+      grid-template-columns: 38px 38px 38px;
+      grid-template-rows: 38px 38px 38px;
+      gap: 10px;
+      margin-top: 0;
+    }
+    .movement-grid div {
+      width: 38px;
+      height: 38px;
+    }
+    ::-webkit-scrollbar {
+      width: 0 !important;
+    }
+  </style>
+</head>
+<body>
+  <div id="topbar">
+    <span>Design Your Handmade Object</span>
+    <div id="buttonGroup">
+      <button id="sendButton">Send</button>
+      <button id="resetButton">Reset</button>
+    </div>
+  </div>
+
+  <div id="ui-container">
+    <div id="left-panel">
+      <!-- color swatches -->
+      <div class="color-swatch brush selected" style="background:#f44336" title="Red"></div>
+      <div class="color-swatch brush" style="background:#ff9800" title="Orange"></div>
+      <div class="color-swatch brush" style="background:#ffeb3b" title="Yellow"></div>
+      <div class="color-swatch brush" style="background:#4caf50" title="Green"></div>
+      <div class="color-swatch brush" style="background:#03a9f4" title="Light Blue"></div>
+      <div class="color-swatch brush" style="background:#3f51b5" title="Indigo"></div>
+      <div class="color-swatch brush" style="background:#9c27b0" title="Purple"></div>
+      <div class="color-swatch brush" style="background:#795548" title="Brown"></div>
+      <div class="color-swatch brush" style="background:#212121" title="Black"></div>
+    </div>
+
+    <div id="canvas-container">
+      <canvas id="model-canvas"></canvas>
+      <div id="bottom-toolbar" title="Show tools">&#x25BC;</div>
+      <!-- Toolbox Popup -->
+      <div id="popup-toolbox" style="
+        display:none;
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%,-50%);
+        background: #fff;
+        border-radius: 18px;
+        box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+        padding: 28px 32px 18px 32px;
+        z-index: 100;
+        flex-direction: column;
+        align-items: center;
+        min-width: 260px;
+      ">
+        <button class="close-btn" style="
+          position: absolute;
+          top: 10px;
+          right: 10px;
+          background: #e53935;
+          color: #fff;
+          border: none;
+          border-radius: 50%;
+          width: 28px;
+          height: 28px;
+          font-size: 18px;
+          cursor: pointer;
+        " title="Close">&times;</button>
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 18px;">
+          <div style="display: flex; gap: 12px;">
+            <button id="brushTool" class="square-button selected" title="Brush" style="font-size:20px;">🖌️</button>
+            <button id="fillTool" class="square-button" title="Fill" style="font-size:20px;">🪣</button>
+            <button id="eraserTool" class="square-button" title="Eraser" style="font-size:20px;">🧽</button>
+          </div>
+          <div style="margin-top: 10px; width: 100%;">
+            <label for="brushSizeSlider" style="font-size:14px;">Brush Size</label>
+            <input id="brushSizeSlider" type="range" min="3" max="40" value="10" style="width: 120px; margin-left: 10px;">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="right-panel">
+      <span class="section-title">Color</span>
+      <div class="earthy-swatches">
+        <div class="earthy-swatch selected" title="Clay 1"></div>
+        <div class="earthy-swatch" title="Clay 2"></div>
+        <div class="earthy-swatch" title="Clay 3"></div>
+        <div class="earthy-swatch" title="Clay 4"></div>
+      </div>
+
+      <div class="right-controls">
+        <div class="zoom-group">
+          <button class="square-button" id="zoomIn" title="Zoom In">+</button>
+          <button class="square-button" id="zoomOut" title="Zoom Out">-</button>
+        </div>
+
+        <!-- ✅ Movement Grid after Fix -->
+        <div class="movement-grid">
+          <div></div>
+          <button class="square-button" id="moveUp" title="Move Up">↑</button>
+          <div></div>
+
+          <button class="square-button" id="moveLeft" title="Move Left">←</button>
+          <div></div>
+          <button class="square-button" id="moveRight" title="Move Right">→</button>
+
+          <div></div>
+          <button class="square-button" id="moveDown" title="Move Down">↓</button>
+          <div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <button id="backButton">Back</button>
+  <script>
+    document.getElementById('backButton').addEventListener('click', function () {
+      window.location.href = 'shop.html';
+    });
+  </script>
+  <script>
+    // Move the back button to the left of send/reset
+    const buttonGroup = document.getElementById('buttonGroup');
+    const backBtn = document.getElementById('backButton');
+    buttonGroup.insertBefore(backBtn, buttonGroup.firstChild);
+  </script>
+  <style>
+    #backButton:hover {
+      background: #424242;
+    }
+  </style>
+  <script>
+    // Canvas setup
+    const canvas = document.getElementById('model-canvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = 300;
+    canvas.height = 300;
+
+    // Clay base color
+    let baseColor = '#d6b49b';
+
+    // Draw base with shading for 3D look
+    function drawBase() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      // Main clay
+      let grad = ctx.createRadialGradient(120, 110, 60, 150, 150, 150);
+      grad.addColorStop(0, "#f5e2c7");
+      grad.addColorStop(0.3, baseColor);
+      grad.addColorStop(1, "#b08a6a");
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(150, 150, 150, 0, Math.PI * 2);
+      ctx.closePath();
+      ctx.fillStyle = grad;
+      ctx.shadowColor = "#b08a6a";
+      ctx.shadowBlur = 18;
+      ctx.fill();
+      ctx.restore();
+      // Inset lighting
+      ctx.save();
+      ctx.globalAlpha = 0.13;
+      ctx.beginPath();
+      ctx.arc(120, 110, 60, 0, Math.PI * 2);
+      ctx.fillStyle = "#fff";
+      ctx.fill();
+      ctx.restore();
+    }
+
+    drawBase();
+
+    // Brush state
+    let brushColor = '#f44336';
+    let brushSize = 10;
+    let isDrawing = false;
+    let lastPoint = null;
+    let tool = 'brush'; // 'brush', 'fill', 'eraser'
+
+    // Brush color selection
+    document.querySelectorAll('.brush').forEach(el => {
+      el.addEventListener('click', () => {
+        document.querySelectorAll('.brush').forEach(b => b.classList.remove('selected'));
+        el.classList.add('selected');
+        brushColor = el.style.backgroundColor;
+        tool = 'brush';
+        setCursor();
+        document.getElementById('brushTool').classList.add('selected');
+        document.getElementById('fillTool').classList.remove('selected');
+        document.getElementById('eraserTool').classList.remove('selected');
+      });
+      el.addEventListener('mouseenter', () => el.classList.add('hover'));
+      el.addEventListener('mouseleave', () => el.classList.remove('hover'));
+    });
+
+    // Earthy swatch (base color) selection
+    document.querySelectorAll('.earthy-swatch').forEach((el, idx) => {
+      el.addEventListener('click', () => {
+        document.querySelectorAll('.earthy-swatch').forEach(b => b.classList.remove('selected'));
+        el.classList.add('selected');
+        // Set base color and redraw
+        baseColor = window.getComputedStyle(el).backgroundColor;
+        drawBase();
+        // Redraw all paint
+        ctx.drawImage(paintLayer, 0, 0);
+      });
+    });
+
+    // Brush size slider
+    document.getElementById('brushSizeSlider').addEventListener('input', e => {
+      brushSize = parseInt(e.target.value, 10);
+    });
+
+    // Tool buttons
+    document.getElementById('brushTool').addEventListener('click', () => {
+      tool = 'brush';
+      setCursor();
+      selectToolBtn('brushTool');
+    });
+    document.getElementById('fillTool').addEventListener('click', () => {
+      tool = 'fill';
+      setCursor();
+      selectToolBtn('fillTool');
+    });
+    document.getElementById('eraserTool').addEventListener('click', () => {
+      tool = 'eraser';
+      setCursor();
+      selectToolBtn('eraserTool');
+    });
+    function selectToolBtn(id) {
+      ['brushTool','fillTool','eraserTool'].forEach(tid => {
+        document.getElementById(tid).classList.toggle('selected', tid === id);
+      });
+    }
+
+    // Cursor change
+    function setCursor() {
+      if (tool === 'brush') canvas.className = 'cursor-brush';
+      else if (tool === 'fill') canvas.className = 'cursor-fill';
+      else if (tool === 'eraser') canvas.className = 'cursor-eraser';
+    }
+    setCursor();
+
+    // Paint layer for user drawing (so we can clear/redraw base easily)
+    const paintLayer = document.createElement('canvas');
+    paintLayer.width = canvas.width;
+    paintLayer.height = canvas.height;
+    const paintCtx = paintLayer.getContext('2d');
+
+    // Drawing logic
+    function getCanvasPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      let x = (e.touches ? e.touches[0].clientX : e.clientX) - rect.left;
+      let y = (e.touches ? e.touches[0].clientY : e.clientY) - rect.top;
+      return {x, y};
+    }
+    function isInsideClay(x, y) {
+      return Math.pow(x-150,2) + Math.pow(y-150,2) <= 150*150;
+    }
+    function drawBrush(x, y, color, size, smooth = true) {
+      paintCtx.save();
+      paintCtx.globalAlpha = 0.92;
+      paintCtx.beginPath();
+      paintCtx.arc(x, y, size, 0, Math.PI*2);
+      let grad = paintCtx.createRadialGradient(x, y, 0, x, y, size);
+      grad.addColorStop(0, color);
+      grad.addColorStop(1, "rgba(255,255,255,0)");
+      paintCtx.fillStyle = grad;
+      paintCtx.shadowColor = color;
+      paintCtx.shadowBlur = 2;
+      paintCtx.fill();
+      paintCtx.restore();
+    }
+    function drawLine(from, to, color, size) {
+      // Smooth stroke blending
+      let dist = Math.hypot(to.x-from.x, to.y-from.y);
+      let steps = Math.ceil(dist / (size/2));
+      for (let i=0; i<=steps; ++i) {
+        let t = i/steps;
+        let x = from.x + (to.x-from.x)*t;
+        let y = from.y + (to.y-from.y)*t;
+        if (isInsideClay(x, y)) drawBrush(x, y, color, size);
+      }
+    }
+
+    // Mouse/touch events
+    canvas.addEventListener('mousedown', startDraw);
+    canvas.addEventListener('touchstart', startDraw, {passive:false});
+    function startDraw(e) {
+      if (tool === 'fill') {
+        // Fill tool: fill entire clay area
+        paintCtx.save();
+        paintCtx.globalAlpha = 0.92;
+        paintCtx.beginPath();
+        paintCtx.arc(150, 150, 150, 0, Math.PI*2);
+        paintCtx.closePath();
+        paintCtx.fillStyle = brushColor;
+        paintCtx.fill();
+        paintCtx.restore();
+        redraw();
+        return;
+      }
+      if (tool === 'eraser') {
+        isDrawing = true;
+        lastPoint = getCanvasPos(e);
+        e.preventDefault();
+        return;
+      }
+      if (tool === 'brush') {
+        isDrawing = true;
+        lastPoint = getCanvasPos(e);
+        if (isInsideClay(lastPoint.x, lastPoint.y)) {
+          drawBrush(lastPoint.x, lastPoint.y, brushColor, brushSize);
+          redraw();
+        }
+        e.preventDefault();
+      }
+    }
+    canvas.addEventListener('mousemove', moveDraw);
+    canvas.addEventListener('touchmove', moveDraw, {passive:false});
+    function moveDraw(e) {
+      if (!isDrawing) return;
+      let pt = getCanvasPos(e);
+      if (tool === 'brush') {
+        if (isInsideClay(pt.x, pt.y) && isInsideClay(lastPoint.x, lastPoint.y)) {
+          drawLine(lastPoint, pt, brushColor, brushSize);
+          redraw();
+        }
+        lastPoint = pt;
+        e.preventDefault();
+      }
+      if (tool === 'eraser') {
+        if (isInsideClay(pt.x, pt.y)) {
+          drawBrush(pt.x, pt.y, baseColor, brushSize*1.2, false);
+          redraw();
+        }
+        lastPoint = pt;
+        e.preventDefault();
+      }
+    }
+    canvas.addEventListener('mouseup', endDraw);
+    canvas.addEventListener('mouseleave', endDraw);
+    canvas.addEventListener('touchend', endDraw);
+    function endDraw(e) {
+      isDrawing = false;
+      lastPoint = null;
+    }
+
+    // Redraw everything
+    function redraw() {
+      drawBase();
+      ctx.drawImage(paintLayer, 0, 0);
+    }
+
+    // Zoom and pan
+    let scale = 1;
+    let translateX = 0;
+    let translateY = 0;
+    function updateTransform() {
+      canvas.style.transform = `scale(${scale}) translate(${translateX}px, ${translateY}px)`;
+    }
+    document.getElementById('zoomIn').addEventListener('click', () => {
+      scale = Math.min(2, scale + 0.1);
+      updateTransform();
+    });
+    document.getElementById('zoomOut').addEventListener('click', () => {
+      scale = Math.max(0.5, scale - 0.1);
+      updateTransform();
+    });
+    document.getElementById('moveUp').addEventListener('click', () => {
+      translateY -= 10;
+      updateTransform();
+    });
+    document.getElementById('moveDown').addEventListener('click', () => {
+      translateY += 10;
+      updateTransform();
+    });
+    document.getElementById('moveLeft').addEventListener('click', () => {
+      translateX -= 10;
+      updateTransform();
+    });
+    document.getElementById('moveRight').addEventListener('click', () => {
+      translateX += 10;
+      updateTransform();
+    });
+
+    // Send and Reset
+    document.getElementById('sendButton').addEventListener('click', function () {
+      alert('Model sent successfully!');
+    });
+    document.getElementById('resetButton').addEventListener('click', function () {
+      scale = 1;
+      translateX = 0;
+      translateY = 0;
+      updateTransform();
+      paintCtx.clearRect(0, 0, paintLayer.width, paintLayer.height);
+      baseColor = '#d6b49b';
+      document.querySelectorAll('.earthy-swatch').forEach((el,i) => el.classList.toggle('selected', i===0));
+      redraw();
+    });
+
+    // Toolbox popup
+    const popup = document.getElementById('popup-toolbox');
+    document.getElementById('bottom-toolbar').addEventListener('click', () => {
+      popup.style.display = 'flex';
+    });
+    popup.querySelector('.close-btn').addEventListener('click', () => {
+      popup.style.display = 'none';
+    });
+
+    // Initial redraw
+    redraw();
+  </script>
+</body>
+</html></div>

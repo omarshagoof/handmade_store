@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>El 7areefa Handmade Store</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+  <link rel="stylesheet" href="Style.css">
+  <link rel="stylesheet" href="shop.html">
+  <link rel="stylesheet" href="cart.html">
+  <link rel="stylesheet" href="Art.html">
+  <link rel="stylesheet" href="login.html">
+</head>
+<body>
+
+  <div class="top-bar">
+    <div class="left">
+      <div class="brand">El 7areefa Store</div>
+    </div>
+    <div class="center">
+      <div class="search-bar">
+        <input type="text" id="main-search" placeholder="Search handmade ceramics...">
+        <i class="fas fa-search"></i>
+      </div>
+    </div>
+    <div class="right">
+      <span id="cart-btn"><i class="fa-solid fa-cart-shopping"></i> Cart</span>     
+      <span id="login-btn"><i class="fa-solid fa-user-lock"></i> Login</span>
+      <a class="call-now" href="tel:+201022586827"><i class="fa-solid fa-phone"></i> Call Now</a>
+    </div>
+  </div>
+
+  <div class="sub-nav">
+    <a href="#" class="active" data-scroll="home">Home</a>
+    <a href="#" data-scroll="collection">Collection</a>
+    <a href="#" data-scroll="about">About</a>
+    <a href="#" data-scroll="comments">Comments</a>
+
+    
+  </div>
+
+  <div class="hero" id="home">
+    <div class="left">
+      <h1>Handmade Shop</h1>
+      <p>Best Place to Buy!!</p>
+      <a href="shop.html" id="shop-now-btn">Shop Now &rarr;</a>
+    </div>
+
+  <section id="collection">
+    <h2>Our Handmade Collection</h2>
+    <div class="products" id="product-list">
+
+    </div>
+  </section>
+
+  <div class="about" id="about">
+    <h2>About El 7areefa Store</h2>
+    <p>
+      El 7areefa Handmade Store is dedicated to bringing authentic handmade ceramics crafted with love by local Egyptian artisans. Our mission is to promote culture, tradition, and creativity in every piece.
+    </p>
+  </div>
+
+  <section id="comments">
+    <h2>Customer Comments</h2>
+    <div class="comments">
+      <div class="comment-card">
+        <img src="https://randomuser.me/api/portraits/women/68.jpg" alt="Customer 1">
+        <div class="name">Sarah M.</div>
+        <div class="comment">“Amazing handmade product! I love the details and packaging.”</div>
+      </div>
+      <div class="comment-card">
+        <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="Customer 2">
+        <div class="name">Omar F.</div>
+        <div class="comment">“The vase I ordered was perfect, fast delivery too.”</div>
+      </div>
+      <div class="comment-card">
+        <img src="https://randomuser.me/api/portraits/women/44.jpg" alt="Customer 3">
+        <div class="name">Lina S.</div>
+        <div class="comment">“Beautiful craftsmanship, will definitely order again!”</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="modal" id="modal">
+    <div class="content">
+      <span class="close" id="modal-close">&times;</span>
+      <img id="mImg" src="" alt="Product">
+      <h2 id="mName"></h2>
+      <p class="price" id="mPrice"></p>
+      <label>Quantity: <input id="mQty" type="number" min="1" value="1"></label>
+      <p>Total: <span id="mTotal"></span></p>
+      <button id="addToCartBtn">Add to Cart</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">
+    Added to cart!
+  </div>
+
+  <div class="cart-popup" id="cart-popup">
+    <h3>Your Cart</h3>
+    <div id="cart-items"></div>
+    <div class="cart-total">
+      Total: <span id="cart-total-price">0 EGP</span>
+    </div>
+    <button id="close-cart">Close</button>
+  </div>
+
+  <script>
+
+    let cart = JSON.parse(localStorage.getItem('cart') || '[]');
+
+    function updateCartPopup() {
+      const cartPopup = document.getElementById('cart-popup');
+      const cartItemsDiv = document.getElementById('cart-items');
+      const cartTotalPrice = document.getElementById('cart-total-price');
+      if (!cart.length) {
+        cartItemsDiv.innerHTML = '<div style="text-align:center;color:#888;">Your cart is currently empty.</div>';
+        cartTotalPrice.textContent = '0 EGP';
+        return;
+      }
+      let total = 0;
+      cartItemsDiv.innerHTML = '';
+      cart.forEach((item, idx) => {
+        total += item.price * item.qty;
+        const div = document.createElement('div');
+        div.className = 'cart-item';
+        div.innerHTML = `
+          <img src="${item.img}" alt="${item.name}">
+          <div class="cart-item-details">
+            <div class="cart-item-title">${item.name}</div>
+            <div class="cart-item-qty">x${item.qty} &mdash; ${item.price * item.qty} EGP</div>
+          </div>
+          <span class="cart-item-remove" data-idx="${idx}" title="Remove">&times;</span>
+        `;
+        cartItemsDiv.appendChild(div);
+      });
+      cartTotalPrice.textContent = total + ' EGP';
+    }
+
+    function showCartPopup() {
+      document.getElementById('cart-popup').style.display = 'block';
+      updateCartPopup();
+    }
+
+    function hideCartPopup() {
+      document.getElementById('cart-popup').style.display = 'none';
+    }
+
+    document.getElementById('cart-items').addEventListener('click', function(e) {
+      if (e.target.classList.contains('cart-item-remove')) {
+        const idx = +e.target.getAttribute('data-idx');
+        cart.splice(idx, 1);
+        localStorage.setItem('cart', JSON.stringify(cart));
+        updateCartPopup();
+      }
+    });
+
+    document.getElementById('close-cart').onclick = hideCartPopup;
+
+    document.addEventListener('DOMContentLoaded', function() {
+      const cartBtn = document.getElementById('cart-btn');
+      if (cartBtn) {
+        cartBtn.onclick = showCartPopup;
+      }
+    });
+
+    document.getElementById('addToCartBtn')?.addEventListener('click', function() {
+      const name = document.getElementById('mName').textContent;
+      const price = parseFloat(document.getElementById('mPrice').textContent.replace(/[^\d.]/g, ''));
+      const img = document.getElementById('mImg').src;
+      const qty = parseInt(document.getElementById('mQty').value, 10) || 1;
+
+      const idx = cart.findIndex(item => item.name === name);
+      if (idx > -1) {
+        cart[idx].qty += qty;
+      } else {
+        cart.push({ name, price, img, qty });
+      }
+      localStorage.setItem('cart', JSON.stringify(cart));
+      updateCartPopup();
+
+      document.getElementById('toast').style.display = 'block';
+      setTimeout(() => document.getElementById('toast').style.display = 'none', 1200);
+    });
+  </script>
+  </div>
+  
+  <footer>
+    <div class="footer-section">
+      <h4>Important Links</h4>
+      <ul>
+        <li><a href="#about" data-scroll="about">About us</a></li>
+        <li><a href="#collection" data-scroll="collection">Our Collection</a></li>
+        <li><a href="#">Contact us</a></li>
+        <li><a href="#">My account</a></li>
+        <li><a href="#">Orders history</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-section">
+      <h4>Contact Information</h4>
+      <p><strong>📍 Head Office address:</strong><br>Banha City, Cairo, Egypt</p>
+      <p><strong>📞 Phone:</strong><br>+201022586827</p>
+      <p><strong>✉️ Email:</strong><br><a href="mailto:omarshagoof@gmail.com" style="color:var(--white)">omarshagoof@gmail.com</a></p>
+      <p><strong>⏰ Head Office working Days/Hours:</strong><br>Saturday - Thursday / 11:00AM - 9:00PM</p>
+    </div>
+
+    <div class="footer-section newsletter">
+      <h4>Be the First to Know</h4>
+      <p>Get all the latest information on Events, Sales and Offers. Sign up for newsletter today.</p>
+      <form>
+        <input type="email" placeholder="Enter your e-mail Address">
+        <button type="submit">Submit</button>
+      </form>
+    </div>
+  </footer>
+  <script src="Js.js"></script>
+</body>
+</html>

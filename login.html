@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>HandMade Vibes - Login</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="index.html">
+    <style>
+        body {
+            background: linear-gradient(120deg, #f6d365 0%, #fda085 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Segoe UI', sans-serif;
+            margin: 0;
+        }
+        .container {
+            background: #fff;
+            border-radius: 20px;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.2);
+            padding: 40px 30px;
+            width: 350px;
+            position: relative;
+            overflow: hidden;
+            animation: floatIn 1s cubic-bezier(.68,-0.55,.27,1.55);
+        }
+        @keyframes floatIn {
+            0% { transform: translateY(60px) scale(0.9); opacity: 0; }
+            100% { transform: translateY(0) scale(1); opacity: 1; }
+        }
+        h2 {
+            text-align: center;
+            margin-bottom: 24px;
+            color: #fda085;
+            letter-spacing: 1px;
+        }
+        .input-group {
+            margin-bottom: 18px;
+        }
+        .input-group label {
+            display: block;
+            margin-bottom: 6px;
+            color: #333;
+            font-size: 15px;
+        }
+        .input-group input {
+            width: 320px;
+            padding: 10px 12px;
+            border: 1px solid #fda085;
+            border-radius: 8px;
+            outline: none;
+            font-size: 15px;
+            transition: border 0.2s;
+        }
+        .input-group input:focus {
+            border: 1.5px solid #f6d365;
+        }
+        .btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(90deg, #fda085 0%, #f6d365 100%);
+            border: none;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 8px;
+            transition: background 0.3s;
+        }
+        .btn:hover {
+            background: linear-gradient(90deg, #f6d365 0%, #fda085 100%);
+        }
+        .switch-link {
+            display: block;
+            text-align: center;
+            margin-top: 18px;
+            color: #fda085;
+            cursor: pointer;
+            text-decoration: underline;
+            font-size: 15px;
+            transition: color 0.2s;
+        }
+        .switch-link:hover {
+            color: #f6d365;
+        }
+        .welcome {
+            text-align: center;
+            color: #333;
+            font-size: 18px;
+            margin-bottom: 20px;
+            animation: fadeIn 1s;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .logout-btn {
+            background: #fda085;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 24px;
+            font-size: 15px;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: background 0.3s;
+        }
+        .logout-btn:hover {
+            background: #f6d365;
+        }
+    </style>
+</head>
+<body>
+    <div class="container" id="loginBox" style="display:none;">
+        <h2>Login</h2>
+        <div class="input-group">
+            <label for="loginUser">Username</label>
+            <input type="text" id="loginUser" autocomplete="username">
+        </div>
+        <div class="input-group">
+            <label for="loginPass">Password</label>
+            <input type="password" id="loginPass" autocomplete="current-password">
+        </div>
+        <button class="btn" onclick="login()">Login</button>
+        <span class="switch-link" onclick="showBox('signupBox')">Don't have an account? Sign up</span>
+    </div>
+
+    <div class="container" id="signupBox" style="display:none;">
+        <h2>Sign Up</h2>
+        <div class="input-group">
+            <label for="signupEmail">Email</label>
+            <input type="email" id="signupEmail" autocomplete="email">
+        </div>
+        <div class="input-group">
+            <label for="signupUser">Username</label>
+            <input type="text" id="signupUser" autocomplete="username">
+        </div>
+        <div class="input-group">
+            <label for="signupPass">Password</label>
+            <input type="password" id="signupPass" autocomplete="new-password">
+        </div>
+        <button class="btn" onclick="signup()">Sign Up</button>
+        <span class="switch-link" onclick="showBox('loginBox')">Already have an account? Login</span>
+
+    <script>
+        function showBox(boxId) {
+            document.getElementById("signupBox").style.display = "none";
+            document.getElementById("loginBox").style.display = "none";
+            document.getElementById(boxId).style.display = "block";
+        }
+
+        function signup() {
+            let email = document.getElementById("signupEmail").value.trim();
+            let user = document.getElementById("signupUser").value.trim();
+            let pass = document.getElementById("signupPass").value.trim();
+            if (email && user && pass) {
+                localStorage.setItem("email", email);
+                localStorage.setItem("username", user);
+                localStorage.setItem("password", pass);
+                alert("Signup successful!");
+                showBox("loginBox");
+            } else {
+                alert("Please fill in all fields");
+            }
+        }
+
+        function login() {
+            let user = document.getElementById("loginUser").value.trim();
+            let pass = document.getElementById("loginPass").value.trim();
+            let savedUser = localStorage.getItem("username");
+            let savedPass = localStorage.getItem("password");
+
+            if (user === savedUser && pass === savedPass) {
+                sessionStorage.setItem("loggedIn", "true");
+            window.location.href = "index.html";
+            } else {
+                alert("Incorrect username or password. Please try again or sign up if you don't have an account.");
+            }
+        }
+
+        function logout() {
+            sessionStorage.removeItem("loggedIn");
+            showBox("loginBox");
+        }
+
+        // Initial box display
+        if (sessionStorage.getItem("loggedIn") === "true") {
+            window.location.href = "index.html";
+        } else {
+            showBox("loginBox");
+        }
+    </script>
+</body>
+</html>
